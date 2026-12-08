@@ -1,12 +1,19 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PrintPay — Upload File</title>
+
+  <title>PrintPay - Upload File</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- SUPABASE LIBRARY -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <style>
     :root {
       --bg-page: #f8f9fa;
@@ -57,7 +64,7 @@
     }
 
     h1 {
-      margin: 0 0 clamp(4px, 0.8vh, 8px);
+      margin: 0 0 8px;
       color: var(--crimson-dark);
       font-size: clamp(20px, 2.4vw, 28px);
       font-weight: 700;
@@ -65,9 +72,9 @@
     }
 
     .subtitle {
-      margin: 0 0 clamp(12px, 2vh, 18px);
+      margin: 0 0 18px;
       color: var(--text-muted);
-      font-size: clamp(12.5px, 1.35vw, 14.5px);
+      font-size: 14px;
       line-height: 1.45;
     }
 
@@ -76,10 +83,10 @@
       background: var(--bg-page);
       border: 1px solid var(--border-light);
       border-radius: 999px;
-      padding: clamp(4px, 0.6vh, 6px) clamp(10px, 1.4vw, 14px);
-      font-size: clamp(11px, 1.15vw, 12px);
+      padding: 6px 14px;
+      font-size: 12px;
       color: var(--text-muted);
-      margin-bottom: clamp(14px, 2.2vh, 22px);
+      margin-bottom: 22px;
       max-width: 100%;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -91,14 +98,15 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: clamp(6px, 1vh, 10px);
-      min-height: clamp(120px, 18dvh, 190px);
+      gap: 10px;
+      min-height: 160px;
       border: 2px dashed #d1d5db;
-      border-radius: clamp(10px, 1.5vw, 14px);
+      border-radius: 14px;
       padding: var(--dropzone-pad-y) var(--dropzone-pad-x);
       background: var(--bg-page);
       cursor: pointer;
-      transition: border-color 0.15s ease, background 0.15s ease;
+      transition: border-color 0.15s ease,
+                  background 0.15s ease;
     }
 
     .dropzone:hover,
@@ -112,28 +120,28 @@
     }
 
     .drop-icon {
-      font-size: clamp(26px, 3vw, 34px);
+      font-size: 34px;
       line-height: 1;
     }
 
     .drop-title {
-      font-size: clamp(13.5px, 1.45vw, 15.5px);
+      font-size: 15px;
       font-weight: 700;
       color: var(--text-main);
     }
 
     .drop-hint {
-      font-size: clamp(11.5px, 1.25vw, 13px);
+      font-size: 12px;
       color: var(--text-muted);
     }
 
     .file-info {
-      margin-top: clamp(12px, 1.8vh, 16px);
-      padding: clamp(10px, 1.5vh, 12px) clamp(12px, 1.8vw, 14px);
+      margin-top: 16px;
+      padding: 12px 14px;
       border-radius: 10px;
       background: var(--bg-page);
       border: 1px solid var(--border-light);
-      font-size: clamp(12.5px, 1.35vw, 14px);
+      font-size: 14px;
       text-align: left;
       display: none;
     }
@@ -149,25 +157,26 @@
     }
 
     .file-meta {
-      font-size: clamp(11.5px, 1.2vw, 12.5px);
+      font-size: 12px;
       color: var(--text-muted);
-      margin-top: 2px;
+      margin-top: 4px;
     }
 
     .submit-btn {
       width: 100%;
-      margin-top: clamp(14px, 2.2vh, 20px);
+      margin-top: 20px;
       min-height: 46px;
       background: var(--crimson-dark);
       color: #ffffff;
       border: none;
       border-radius: 999px;
-      padding: clamp(11px, 1.6vh, 14px) clamp(18px, 2.5vw, 24px);
-      font-size: clamp(14px, 1.5vw, 16px);
+      padding: 14px 24px;
+      font-size: 16px;
       font-weight: 700;
       cursor: pointer;
       touch-action: manipulation;
-      transition: background 0.15s ease, opacity 0.15s ease;
+      transition: background 0.15s ease,
+                  opacity 0.15s ease;
     }
 
     .submit-btn:hover:not(:disabled) {
@@ -180,16 +189,26 @@
     }
 
     .status {
-      margin-top: clamp(10px, 1.6vh, 14px);
-      font-size: clamp(12.5px, 1.35vw, 14px);
+      margin-top: 14px;
+      font-size: 14px;
       font-weight: 600;
-      color: #1e8e3e;
+      color: #5f6368;
       min-height: 20px;
       word-break: break-word;
     }
 
     .status.error {
       color: #d93025;
+    }
+
+    .status.success {
+      color: #1e8e3e;
+    }
+
+    .footer {
+      margin-top: 22px;
+      font-size: 11px;
+      color: var(--text-muted);
     }
 
     @media (max-width: 639px) {
@@ -209,12 +228,6 @@
       :root {
         --card-max-w: 540px;
         --card-pad: 28px;
-        --dropzone-pad-y: 28px;
-        --dropzone-pad-x: 20px;
-      }
-
-      body {
-        padding: 28px;
       }
     }
 
@@ -222,253 +235,813 @@
       :root {
         --card-max-w: 580px;
         --card-pad: 36px;
-        --dropzone-pad-y: 36px;
-        --dropzone-pad-x: 28px;
-      }
-
-      body {
-        padding: 40px;
       }
     }
   </style>
-
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
 </head>
+
 <body>
+
   <main class="card">
+
     <h1>Upload Print File</h1>
-    <p class="subtitle">Select a PDF, image, or document to send to the kiosk.</p>
-    <div id="session-badge" class="session-badge">Session: checking...</div>
+
+    <p class="subtitle">
+      Select a PDF, image, or Word document
+      to send to the PrintPay kiosk.
+    </p>
+
+    <div id="session-badge" class="session-badge">
+      Checking session...
+    </div>
+
+    <!-- FILE SELECTION AREA -->
 
     <label id="dropzone" class="dropzone" for="file-input">
+
       <span class="drop-icon">📎</span>
-      <span class="drop-title">Tap or drop a file here</span>
-      <span class="drop-hint">PDF, Images, or Docs • Max 15 MB recommended</span>
+
+      <span class="drop-title">
+        Tap or drop a file here
+      </span>
+
+      <span class="drop-hint">
+        PDF, DOC, DOCX, PNG, JPG, JPEG
+      </span>
+
+      <span class="drop-hint">
+        Maximum file size: 20 MB
+      </span>
+
       <input
         id="file-input"
         type="file"
-        accept="application/pdf,.pdf,image/*,.jpg,.jpeg,.png,.webp,.gif,.heic,.heif,application/msword,.doc,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.docx,text/plain,.txt,.rtf,application/vnd.oasis.opendocument.text,.odt"
+        accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/png,image/jpeg"
       >
+
     </label>
 
+    <!-- SELECTED FILE INFORMATION -->
+
     <div id="file-info" class="file-info">
+
       <div id="file-name" class="file-name"></div>
+
       <div id="file-meta" class="file-meta"></div>
+
     </div>
 
-    <button id="submit-btn" class="submit-btn" type="button" disabled>Send to Kiosk</button>
-    <div id="status" class="status"></div>
+    <!-- UPLOAD BUTTON -->
+
+    <button
+      id="submit-btn"
+      class="submit-btn"
+      type="button"
+      disabled
+    >
+      Send to Kiosk
+    </button>
+
+    <!-- STATUS MESSAGE -->
+
+    <div
+      id="status"
+      class="status"
+      role="status"
+      aria-live="polite"
+    ></div>
+
+    <div class="footer">
+      PrintPay Self-Service Kiosk
+    </div>
+
   </main>
 
   <script>
-    const firebaseConfig = {
-      apiKey: "AIzaSyDkHvdvn1dt2iLLzfhgIHskjQlnrBEu9_c",
-      authDomain: "kiosk-thesis-system.firebaseapp.com",
-      databaseURL: "https://kiosk-thesis-system-default-rtdb.firebaseio.com",
-      projectId: "kiosk-thesis-system",
-      storageBucket: "kiosk-thesis-system.firebasestorage.app",
-      messagingSenderId: "378034580342",
-      appId: "1:378034580342:web:4dcc0ff7eb43cdeccd2857"
+
+    // ==========================================
+    // 1. SUPABASE CONFIGURATION
+    // ==========================================
+
+    const SUPABASE_URL =
+      "https://igrlipbewzatdextvcpg.supabase.co";
+
+    const SUPABASE_KEY =
+      "sb_publishable_Q5CC-8thq1il3L3jmx1BsA_KdNdTKC0";
+
+    const BUCKET = "documents";
+
+    const TABLE = "print_jobs";
+
+
+    // ==========================================
+    // 2. FILE CONFIGURATION
+    // ==========================================
+
+    const MAX_FILE_BYTES = 20 * 1024 * 1024;
+
+    const MIME_TYPES = {
+
+      pdf: "application/pdf",
+
+      doc: "application/msword",
+
+      docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+
+      png: "image/png",
+
+      jpg: "image/jpeg",
+
+      jpeg: "image/jpeg"
+
     };
 
-    const MAX_FILE_BYTES = 15 * 1024 * 1024;
-    const ALLOWED_EXTENSIONS = new Set([
-      "pdf",
-      "jpg", "jpeg", "png", "webp", "gif", "heic", "heif",
-      "doc", "docx", "txt", "rtf", "odt"
-    ]);
-    const ALLOWED_MIME_PREFIXES = ["image/"];
-    const ALLOWED_MIME_TYPES = new Set([
-      "application/pdf",
-      "application/msword",
-      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-      "text/plain",
-      "application/rtf",
-      "text/rtf",
-      "application/vnd.oasis.opendocument.text"
-    ]);
 
-    const params = new URLSearchParams(window.location.search);
-    const sessionId = (params.get("session") || "").trim();
+    // ==========================================
+    // 3. GET SESSION ID FROM QR CODE
+    // ==========================================
 
-    const sessionBadge = document.getElementById("session-badge");
-    const dropzone = document.getElementById("dropzone");
-    const fileInput = document.getElementById("file-input");
-    const fileInfo = document.getElementById("file-info");
-    const fileNameEl = document.getElementById("file-name");
-    const fileMetaEl = document.getElementById("file-meta");
-    const submitBtn = document.getElementById("submit-btn");
-    const statusEl = document.getElementById("status");
+    const params = new URLSearchParams(
+      window.location.search
+    );
+
+    const sessionId = (
+      params.get("session") || ""
+    ).trim();
+
+
+    // ==========================================
+    // 4. HTML ELEMENTS
+    // ==========================================
+
+    const sessionBadge =
+      document.getElementById("session-badge");
+
+    const dropzone =
+      document.getElementById("dropzone");
+
+    const fileInput =
+      document.getElementById("file-input");
+
+    const fileInfo =
+      document.getElementById("file-info");
+
+    const fileNameEl =
+      document.getElementById("file-name");
+
+    const fileMetaEl =
+      document.getElementById("file-meta");
+
+    const submitBtn =
+      document.getElementById("submit-btn");
+
+    const statusEl =
+      document.getElementById("status");
+
+
+    // ==========================================
+    // 5. GLOBAL VARIABLES
+    // ==========================================
 
     let selectedFile = null;
-    let db = null;
-    let storage = null;
 
-    function setStatus(message, isError = false) {
+    let client = null;
+
+    let uploading = false;
+
+    let submitted = false;
+
+
+    // ==========================================
+    // 6. DISPLAY STATUS MESSAGE
+    // ==========================================
+
+    function setStatus(message, type = "") {
+
       statusEl.textContent = message;
-      statusEl.classList.toggle("error", isError);
+
+      statusEl.className = "status";
+
+      if (type) {
+
+        statusEl.classList.add(type);
+
+      }
+
     }
+
+
+    // ==========================================
+    // 7. FORMAT FILE SIZE
+    // ==========================================
 
     function formatBytes(bytes) {
-      if (bytes < 1024) return bytes + " B";
-      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
-      return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+
+      if (bytes < 1024) {
+
+        return bytes + " B";
+
+      }
+
+      if (bytes < 1024 * 1024) {
+
+        return (bytes / 1024).toFixed(1) + " KB";
+
+      }
+
+      return (
+        bytes / (1024 * 1024)
+      ).toFixed(2) + " MB";
+
     }
+
+
+    // ==========================================
+    // 8. GET FILE EXTENSION
+    // ==========================================
 
     function getFileExtension(filename) {
-      const idx = filename.lastIndexOf(".");
-      return idx >= 0 ? filename.slice(idx + 1).toLowerCase() : "";
+
+      const index = filename.lastIndexOf(".");
+
+      if (index < 0) {
+
+        return "";
+
+      }
+
+      return filename
+        .slice(index + 1)
+        .toLowerCase();
+
     }
+
+
+    // ==========================================
+    // 9. GET FILE MIME TYPE
+    // ==========================================
+
+    function getMimeType(file) {
+
+      const extension =
+        getFileExtension(file.name);
+
+      if (
+        Object.prototype.hasOwnProperty.call(
+          MIME_TYPES,
+          extension
+        )
+      ) {
+
+        return MIME_TYPES[extension];
+
+      }
+
+      return "";
+
+    }
+
+
+    // ==========================================
+    // 10. CLASSIFY FILE TYPE
+    // ==========================================
 
     function classifyFileType(file) {
-      const ext = getFileExtension(file.name);
-      if (ext === "pdf" || file.type === "application/pdf") return "pdf";
-      if (
-        ["jpg", "jpeg", "png", "webp", "gif", "heic", "heif"].includes(ext) ||
-        (file.type && file.type.startsWith("image/"))
-      ) {
-        return "image";
+
+      const extension =
+        getFileExtension(file.name);
+
+      if (extension === "pdf") {
+
+        return "pdf";
+
       }
-      return "document";
+
+      if (
+        extension === "jpg" ||
+        extension === "jpeg" ||
+        extension === "png"
+      ) {
+
+        return "image";
+
+      }
+
+      if (
+        extension === "doc" ||
+        extension === "docx"
+      ) {
+
+        return "document";
+
+      }
+
+      return "unknown";
+
     }
+
+
+    // ==========================================
+    // 11. VALIDATE FILE TYPE
+    // ==========================================
 
     function isSupportedFile(file) {
-      const ext = getFileExtension(file.name);
-      const mime = (file.type || "").toLowerCase();
-      const extAllowed = ALLOWED_EXTENSIONS.has(ext);
-      const mimeAllowed =
-        ALLOWED_MIME_TYPES.has(mime) ||
-        ALLOWED_MIME_PREFIXES.some((prefix) => mime.startsWith(prefix));
-      return extAllowed || mimeAllowed;
+
+      const expectedMime = getMimeType(file);
+
+      if (!expectedMime) {
+
+        return false;
+
+      }
+
+      // Some browsers do not provide a MIME type.
+
+      if (
+        !file.type ||
+        file.type === "application/octet-stream"
+      ) {
+
+        return true;
+
+      }
+
+      return file.type.toLowerCase() === expectedMime;
+
     }
+
+
+    // ==========================================
+    // 12. HANDLE FILE SELECTION
+    // ==========================================
 
     function handleFileSelection(file) {
+
+      if (uploading || submitted) {
+
+        return;
+
+      }
+
       selectedFile = null;
+
       fileInfo.classList.remove("visible");
+
       submitBtn.disabled = true;
 
-      if (!file) return;
+      if (!file) {
+
+        return;
+
+      }
+
+      // Validate file format
 
       if (!isSupportedFile(file)) {
-        setStatus("Unsupported file type. Please choose a PDF, image, or document.", true);
+
+        setStatus(
+          "Unsupported file type. Please select a PDF, DOC, DOCX, PNG, JPG, or JPEG file.",
+          "error"
+        );
+
         return;
+
       }
+
+      // Validate empty files
+
+      if (file.size === 0) {
+
+        setStatus(
+          "The selected file is empty.",
+          "error"
+        );
+
+        return;
+
+      }
+
+      // Validate file size
 
       if (file.size > MAX_FILE_BYTES) {
-        setStatus("File exceeds the 15 MB limit.", true);
+
+        setStatus(
+          "File exceeds the maximum size of 20 MB.",
+          "error"
+        );
+
         return;
+
       }
+
+      selectedFile = file;
 
       const category = classifyFileType(file);
-      selectedFile = file;
+
       fileNameEl.textContent = file.name;
-      fileMetaEl.textContent = category.toUpperCase() + " • " + formatBytes(file.size);
+
+      fileMetaEl.textContent =
+        category.toUpperCase() +
+        " • " +
+        formatBytes(file.size);
+
       fileInfo.classList.add("visible");
-      submitBtn.disabled = false;
-      setStatus("");
+
+      submitBtn.disabled = !client;
+
+      if (client) {
+
+        setStatus("File ready to upload.");
+
+      }
+
+      console.log(
+        "[FILE] Selected:",
+        file.name
+      );
+
+      console.log(
+        "[FILE] Size:",
+        file.size
+      );
+
+      console.log(
+        "[FILE] MIME type:",
+        getMimeType(file)
+      );
+
     }
 
-    if (!sessionId) {
-      sessionBadge.textContent = "Missing session ID";
-      setStatus("Missing session in URL (?session=...). Scan the kiosk QR code again.", true);
-    } else {
-      sessionBadge.textContent = "Session: " + sessionId;
-      if (typeof firebase !== "undefined") {
-        try {
-          if (!firebase.apps.length) {
-            firebase.initializeApp(firebaseConfig);
-          }
-          db = firebase.database();
-          storage = typeof firebase.storage === "function" ? firebase.storage() : null;
-        } catch (initErr) {
-          setStatus("Firebase init error: " + initErr.message, true);
+
+    // ==========================================
+    // 13. INITIALIZE SUPABASE
+    // ==========================================
+
+    function initializeSupabase() {
+
+      if (!/^[A-Za-z0-9_-]{1,128}$/.test(sessionId)) {
+
+        sessionBadge.textContent =
+          "Invalid session ID";
+
+        fileInput.disabled = true;
+
+        submitBtn.disabled = true;
+
+        setStatus(
+          "Please scan the QR code displayed on the kiosk.",
+          "error"
+        );
+
+        return;
+
+      }
+
+      sessionBadge.textContent =
+        "Session: " + sessionId;
+
+      try {
+
+        if (!window.supabase) {
+
+          throw new Error(
+            "Supabase library failed to load."
+          );
+
         }
-      } else {
-        setStatus("Unable to load Firebase SDK.", true);
+
+        client = window.supabase.createClient(
+          SUPABASE_URL,
+          SUPABASE_KEY,
+          {
+            auth: {
+              persistSession: false,
+              autoRefreshToken: false,
+              detectSessionInUrl: false
+            }
+          }
+        );
+
+        console.log(
+          "[SUPABASE] Client initialized."
+        );
+
+        console.log(
+          "[SESSION]",
+          sessionId
+        );
+
+        setStatus(
+          "Ready. Please select your document."
+        );
+
+      } catch (error) {
+
+        console.error(error);
+
+        setStatus(
+          "Supabase initialization failed: " +
+          error.message,
+          "error"
+        );
+
       }
+
     }
 
-    fileInput.addEventListener("change", (e) => {
-      handleFileSelection(e.target.files && e.target.files[0]);
+
+    // ==========================================
+    // 14. FILE INPUT EVENT
+    // ==========================================
+
+    fileInput.addEventListener("change", (event) => {
+
+      const file =
+        event.target.files &&
+        event.target.files[0];
+
+      handleFileSelection(file);
+
     });
 
-    ["dragenter", "dragover"].forEach((evt) => {
-      dropzone.addEventListener(evt, (e) => {
-        e.preventDefault();
-        dropzone.classList.add("dragover");
+
+    // ==========================================
+    // 15. DRAG AND DROP EVENTS
+    // ==========================================
+
+    ["dragenter", "dragover"].forEach((eventName) => {
+
+      dropzone.addEventListener(eventName, (event) => {
+
+        event.preventDefault();
+
+        if (!uploading && !submitted) {
+
+          dropzone.classList.add("dragover");
+
+        }
+
       });
+
     });
 
-    ["dragleave", "drop"].forEach((evt) => {
-      dropzone.addEventListener(evt, (e) => {
-        e.preventDefault();
+
+    ["dragleave", "drop"].forEach((eventName) => {
+
+      dropzone.addEventListener(eventName, (event) => {
+
+        event.preventDefault();
+
         dropzone.classList.remove("dragover");
+
       });
+
     });
 
-    dropzone.addEventListener("drop", (e) => {
-      const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+
+    dropzone.addEventListener("drop", (event) => {
+
+      if (uploading || submitted) {
+
+        return;
+
+      }
+
+      const file =
+        event.dataTransfer &&
+        event.dataTransfer.files &&
+        event.dataTransfer.files[0];
+
       if (file) {
+
         handleFileSelection(file);
+
       }
+
     });
 
-    submitBtn.addEventListener("click", async () => {
-      if (!sessionId) {
-        setStatus("Missing session ID in URL.", true);
+
+    // ==========================================
+    // 16. UPLOAD DOCUMENT TO SUPABASE
+    // ==========================================
+
+    async function uploadDocument() {
+
+      if (
+        !client ||
+        !selectedFile ||
+        uploading ||
+        submitted
+      ) {
+
         return;
+
       }
-      if (!selectedFile) {
-        setStatus("Please choose a file first.", true);
-        return;
-      }
-      if (!db) {
-        setStatus("Database is not initialized.", true);
-        return;
-      }
+
+      uploading = true;
 
       submitBtn.disabled = true;
-      setStatus("Uploading file...");
 
-      let storagePath = null;
-      let downloadUrl = null;
+      fileInput.disabled = true;
+
+      submitBtn.textContent = "Uploading...";
+
+      const file = selectedFile;
+
+      let fileStored = false;
 
       try {
-        if (storage) {
-          const safeFileName = selectedFile.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-          storagePath = "print_jobs/" + sessionId + "/" + safeFileName;
-          const storageRef = storage.ref(storagePath);
-          await storageRef.put(selectedFile);
-          downloadUrl = await storageRef.getDownloadURL();
+
+        // Create a unique file name
+
+        const safeName = file.name.replace(
+          /[^a-zA-Z0-9._-]/g,
+          "_"
+        );
+
+        const uniqueId = crypto.randomUUID();
+
+        const storagePath =
+          sessionId + "/" +
+          uniqueId + "-" +
+          safeName;
+
+
+        // ======================================
+        // STEP A: UPLOAD ACTUAL FILE TO STORAGE
+        // ======================================
+
+        setStatus(
+          "Uploading document to Supabase..."
+        );
+
+        console.log(
+          "[STORAGE] Uploading:",
+          storagePath
+        );
+
+        const { error: uploadError } =
+          await client.storage
+            .from(BUCKET)
+            .upload(
+              storagePath,
+              file,
+              {
+                contentType: getMimeType(file),
+                upsert: false
+              }
+            );
+
+        if (uploadError) {
+
+          throw new Error(
+            "Storage error: " +
+            uploadError.message
+          );
+
         }
-      } catch (storageErr) {
-        console.error("Storage upload error:", storageErr);
-        submitBtn.disabled = false;
-        setStatus("Storage upload failed: " + (storageErr.message || "Check Storage rules/bucket"), true);
-        return;
+
+        fileStored = true;
+
+        console.log(
+          "[STORAGE] File uploaded successfully."
+        );
+
+
+        // ======================================
+        // STEP B: SAVE DOCUMENT INFORMATION
+        // ======================================
+
+        setStatus(
+          "Saving document information..."
+        );
+
+        const printJob = {
+
+          session_id: sessionId,
+
+          file_name: file.name,
+
+          file_type: getMimeType(file),
+
+          file_size: file.size,
+
+          file_path: storagePath,
+
+          status: "pending"
+
+        };
+
+        console.log(
+          "[DATABASE] Saving print job:",
+          printJob
+        );
+
+        const { error: databaseError } =
+          await client
+            .from(TABLE)
+            .insert(printJob);
+
+        if (databaseError) {
+
+          throw new Error(
+            "Database error: " +
+            databaseError.message
+          );
+
+        }
+
+
+        // ======================================
+        // STEP C: UPLOAD SUCCESSFUL
+        // ======================================
+
+        submitted = true;
+
+        setStatus(
+          "✓ Document uploaded successfully! Please return to the kiosk screen.",
+          "success"
+        );
+
+        submitBtn.textContent =
+          "Document Sent";
+
+        console.log(
+          "[DATABASE] Print job saved."
+        );
+
+        console.log(
+          "[SYSTEM] Upload successful."
+        );
+
+
+      } catch (error) {
+
+        console.error(
+          "[ERROR]",
+          error
+        );
+
+        if (fileStored) {
+
+          // Prevent duplicate uploads when the
+          // file was stored but registration failed.
+
+          submitted = true;
+
+          setStatus(
+            "The file was stored, but job registration could not be confirmed. Please contact the kiosk administrator. " +
+            error.message,
+            "error"
+          );
+
+          submitBtn.textContent =
+            "Registration Error";
+
+        } else {
+
+          setStatus(
+            "Upload failed: " +
+            error.message,
+            "error"
+          );
+
+          submitBtn.textContent =
+            "Try Again";
+
+        }
+
+      } finally {
+
+        uploading = false;
+
+        submitBtn.disabled =
+          submitted || !selectedFile || !client;
+
+        fileInput.disabled = submitted;
+
       }
 
-      try {
-        const fileType = classifyFileType(selectedFile);
-        await db.ref("kiosk/print_jobs/" + sessionId).set({
-          fileName: selectedFile.name,
-          fileType: fileType,
-          fileSize: selectedFile.size,
-          storagePath: storagePath,
-          fileUrl: downloadUrl,
-          status: "pending",
-          uploadedAt: Date.now()
-        });
+    }
 
-        setStatus("✓ Sent to kiosk! You can now look at the kiosk screen.");
-      } catch (dbErr) {
-        console.error("Database write error:", dbErr);
-        submitBtn.disabled = false;
-        setStatus("Database write failed: " + (dbErr.message || "Check Realtime Database rules"), true);
-      }
-    });
+
+    // ==========================================
+    // 17. SUBMIT BUTTON EVENT
+    // ==========================================
+
+    submitBtn.addEventListener(
+      "click",
+      uploadDocument
+    );
+
+
+    // ==========================================
+    // 18. START APPLICATION
+    // ==========================================
+
+    initializeSupabase();
+
   </script>
+
 </body>
 </html>
