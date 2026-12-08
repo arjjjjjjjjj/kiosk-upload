@@ -917,20 +917,13 @@
         );
 
         const printJob = {
-
-          session_id: sessionId,
-
-          file_name: file.name,
-
-          file_type: getMimeType(file),
-
-          file_size: file.size,
-
-          file_path: storagePath,
-
-          status: "pending"
-
-        };
+  session_id: sessionId,
+  file_name: file.name,
+  file_type: getMimeType(file),
+  file_size: file.size,
+  file_path: storagePath,
+  status: "uploaded"
+};
 
         console.log(
           "[DATABASE] Saving print job:",
